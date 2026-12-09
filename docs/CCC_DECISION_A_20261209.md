@@ -110,3 +110,25 @@ Statut : DÉCISION PRISE, IMPLÉMENTATION EN COURS (branches PR). Projet NON FIN
 - Certification LIVE complète de l'intégration (recette §5 du dossier de décision).
 
 — Taktak, 2026-12-09
+
+## Suivi 2026-12-09 10:01 EST (lot A, suite)
+
+- PR #1 ouverte (branche `feat/ccc-api-v1-a`, tête `2a943ecb392ac6fb69b2f8600b94db48a2d4cd74`,
+  base main `f234a496`) : contrat + squelette `/api/ccc/v1`, 8 fichiers (`package.json`,
+  `server.mjs`, docs contrat / schéma / handoff, `db/migrations/0001_ccc_tenant.sql`,
+  `tests/api.test.mjs`, `Dockerfile.coolify`). Vérifié par relecture sur la branche :
+  SQL 9 tables, aucun INSERT, contraintes tenant / adulte / consentement / blocage ;
+  `server.mjs` zéro dépendance, aucun endpoint ne retourne de profils ou messages,
+  aucun secret. Tests locaux 11/11 verts + smoke test port 18099 selon l'agent
+  (non re-vérifiés ici — CI absente).
+- CI BLOQUÉE : `.github/workflows/ccc-ci.yml` absent de la branche —
+  `403 Resource not accessible by integration` sur POST /git/trees (permission
+  `workflows` manquante sur le jeton d'intégration, vérifié en poussée isolée).
+  Aucune CI ne tourne sur la PR #1. Ne pas fusionner sur la seule foi du local.
+- Page `/connexion/` (CUBARESORT, branche `feat/ccc-connexion-a`) : NON construite.
+  Le clone frais a échoué à un contrôle de sécurité d'exécution ; plan
+  d'implémentation complet livré
+  (`~/workspace/ccc-decision-a/IMPLEMENTATION-PLAN-CONNEXION-A.md`, lecture seule).
+  Exécution interdite sans feu vert explicite de Matt (ou reprise par la session
+  PC Windows A).
+- Projet toujours NON FINALISÉ, non certifié LIVE.
