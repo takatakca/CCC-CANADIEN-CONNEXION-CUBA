@@ -3,6 +3,10 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
+- 2026-12-10 | Codex | feat/ccc-api-v1-a → PR #1 | active | Vérification indépendante de la CI, du contrat API et des tests de la branche | consigner les résultats et les dépendances de mise en production
+
+- 2026-12-09 | Taktak (mail, sous-agent API) | feat/ccc-api-v1-a → PR #1 | open, CI bloquée | contrat + squelette /api/ccc/v1, 8 fichiers, validate local 11/11 (agent, non re-vérifié ici), workflow CI non poussé (403 permission workflows) | déposer workflow par voie autorisée, CI verte avant fusion; page /connexion/ bloquée (contrôle sécurité exécution, plan prêt, feu vert Matt attendu)
+
 - 2026-12-09 | Taktak (mail) | main | active | Décision A de Matt (09:37 EST): intégration CUBARESORT, /connexion/ + /api/ccc/v1; dossier docs/CCC_DECISION_A_20261209.md; Coolify/live vérifié actuel 09:39 EST: apex/www/Pages = main 4e55e5b7, 34/34 assets, healthz ok; cause run 47666432738 = SHA dcbed81a périmé (déploiement VPS2 en retard, pas une erreur build) | implémentation en branches PR (page /connexion/ + contrat API + schéma PostgreSQL + tests); reçu natif déploiement toujours manquant; pas de paiement, média adulte, localisation live, faux profils ni collecte avant validations
 
 - 2026-12-09 | ChatGPT | main | done (lot documentaire) | dossier docs/CCC_DECISION_20261209.md commit 082e18e0; Jalf public, inventaire ciblé, scénarios A/B et recette; Coolify portail CI failure | choix A/B Matt; autres portes techniques et légales non levées; CCC non finalisé
