@@ -17,9 +17,9 @@ jobs:
           set -euo pipefail
           docker build -f Dockerfile.coolify -t ccc-ci .
           docker run -d --name ccc-ci --env CCC_SHA="$GITHUB_SHA" -p 127.0.0.1::8080 ccc-ci
-          port=$(docker port ccc-ci 8080/tcp | cut -d: -f2)
           for pass in 1 2; do
             if [[ "$pass" == 2 ]]; then docker restart ccc-ci; fi
+            port=$(docker port ccc-ci 8080/tcp | cut -d: -f2)
             curl -fsS --retry 15 --retry-all-errors --retry-delay 1 "http://127.0.0.1:$port/healthz" | jq -e '.status == "ok"'
             curl -fsS "http://127.0.0.1:$port/version" | jq -e --arg sha "$GITHUB_SHA" '.sha == $sha'
             curl -fsS "http://127.0.0.1:$port/api/ccc/v1/capabilities" | jq -e '.payments == false'
