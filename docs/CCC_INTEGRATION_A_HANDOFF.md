@@ -31,28 +31,10 @@ Projet NON FINALISÉ, non certifié LIVE. Décision de Matt (2026-12-09 09:37 ES
 - `tests/api.test.mjs` : `node:test`, handler direct + HTTP réel sur port
   éphémère (healthz, version, capabilities, 401, 503, 404, 400, 413, 415,
   openapi.json, SQL 9 tables sans INSERT).
-- `.github/workflows/ccc-ci.yml` : **préparé en local, NON POUSSÉ — blocage**
-  (voir « Blocage » ci-dessous) : push/PR, Node 22, `npm run validate`.
-  Le fichier existe en local ; sans lui, **aucune CI ne tourne sur la PR**.
-- `Dockerfile.coolify` : `node:22-slim`, utilisateur non root, port 8080,
-  `HEALTHCHECK /healthz`, aucun secret.
-- `WORKLOG.md` : **non touché** — le travail est déjà revendiqué sur main
-  (ligne active « Décision A de Matt », 2026-12-09).
-
-## Blocage : workflow CI non poussé (2026-12-09)
-
-- Le fichier `.github/workflows/ccc-ci.yml` (Node 22, `npm run validate`)
-  est prêt en local mais **n'a pas pu être poussé** : l'intégration GitHub
-  utilisée retourne `403 Resource not accessible by integration` sur
-  `POST /git/trees` dès qu'un fichier `.github/workflows/*` fait partie
-  de l'arbre (vérifié : poussée seule du workflow → même 403 ; les 8
-  autres fichiers ont poussé sans problème). Cause probable : le jeton
-  d'intégration n'a pas la permission `workflows`.
-- Conséquence : **aucune CI ne tourne sur la PR** tant que le workflow
-  n'est pas déposé par une voie disposant de la permission `workflows`
-  (poussée git avec un jeton adéquat, ou dépôt direct par le propriétaire).
-- La validation locale reste verte (`npm run validate`, 11/11 tests) ;
-  elle ne remplace pas la CI.
+- `.github/workflows/ccc-ci.yml` est publié sur la branche depuis le 10 décembre. Les jobs `validate` et `migration` couvrent Node 22, l’image Coolify, son redémarrage, la migration PostgreSQL 16 appliquée deux fois et la restauration dans une seconde base CI. Le résultat de chaque exécution figure dans la PR.
+- `Dockerfile.coolify` utilise Node 22, un utilisateur non privilégié et un contrôle de santé HTTP.
+- Le contrôle d’accès compare le tenant issu de l’identité vérifiée au tenant transmis par le proxy. Les deux doivent valoir `ccc`. Le contrat OpenAPI décrit les paramètres et les routes publiques. Les 14 tests passent localement sous Node 22.23.2 et 24.22.3.
+- En vérification locale, PostgreSQL 16.16 a accepté la migration deux fois. Une copie physique à froid a été rouverte séparément avec les neuf tables, zéro profil et la même empreinte des contraintes. Cette vérification concerne uniquement une base isolée.
 
 ## Ce qui n'est PAS construit (blocages explicites)
 
