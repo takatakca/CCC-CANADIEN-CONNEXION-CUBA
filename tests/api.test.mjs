@@ -138,7 +138,7 @@ test('service non configuré → 503', async () => {
   const post = await callDirect(handler, {
     method: 'POST',
     url: '/api/ccc/v1/profiles',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'x-ccc-tenant': 'ccc', 'content-type': 'application/json' },
     body: '{}',
   });
   assert.equal(post.status, 503);
@@ -148,7 +148,9 @@ test('route inconnue → 404', async () => {
   const res = await fetch(`${base}/nimporte-quoi`);
   assert.equal(res.status, 404);
   assert.equal((await res.json()).error, 'not_found');
-  const api = await callDirect(configured(), { url: '/api/ccc/v1/inconnu' });
+  const api = await callDirect(configured(), {
+    url: '/api/ccc/v1/inconnu', headers: { 'x-ccc-tenant': 'ccc' },
+  });
   assert.equal(api.status, 404);
   assert.equal(api.json.error, 'not_found');
 });
@@ -157,7 +159,7 @@ test('JSON invalide → 400', async () => {
   const { status, json } = await callDirect(configured(), {
     method: 'POST',
     url: '/api/ccc/v1/profiles',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'x-ccc-tenant': 'ccc', 'content-type': 'application/json' },
     body: '{invalide',
   });
   assert.equal(status, 400);
@@ -168,7 +170,7 @@ test('corps trop gros → 413', async () => {
   const { status, json } = await callDirect(configured(), {
     method: 'POST',
     url: '/api/ccc/v1/profiles',
-    headers: { 'content-type': 'application/json' },
+    headers: { 'x-ccc-tenant': 'ccc', 'content-type': 'application/json' },
     body: 'x'.repeat(17000),
   });
   assert.equal(status, 413);
@@ -179,7 +181,7 @@ test('contenu non JSON → 415', async () => {
   const { status, json } = await callDirect(configured(), {
     method: 'POST',
     url: '/api/ccc/v1/profiles',
-    headers: { 'content-type': 'text/plain' },
+    headers: { 'x-ccc-tenant': 'ccc', 'content-type': 'text/plain' },
     body: 'bonjour',
   });
   assert.equal(status, 415);
@@ -201,4 +203,47 @@ test('migration SQL : les 9 tables, aucun INSERT', async () => {
   // Aucune donnée d'exemple : pas de clause VALUES (l'en-tête du fichier
   // énonce seulement « aucune donnée d'exemple », ce n'est pas une donnée).
   assert.ok(!/\bVALUES\s*\(/i.test(sql), 'la migration ne doit contenir aucune donnée');
+});
+
+
+test('le tenant CCC doit être confirmé par le proxy et par l’identité', async () => {
+  for (const [tenant, header] of [
+    ['ccc', undefined], ['ccc', 'other'], ['other', 'ccc'], [undefined, 'ccc'],
+  ]) {
+    const handler = createCccApiHandler({
+      service: {}, authenticate: async () => ({ id: 'actor-1', tenant }),
+    });
+    const result = await callDirect(handler, {
+      url: '/api/ccc/v1/profiles',
+      headers: header ? { 'x-ccc-tenant': header } : {},
+    });
+    assert.equal(result.status, 403);
+    assert.equal(result.json.error, 'tenant_rejected');
+  }
+});
+
+test('une identité sans identifiant est refusée avant la lecture du corps', async () => {
+  const handler = createCccApiHandler({
+    service: {}, authenticate: async () => ({ tenant: 'ccc' }),
+  });
+  const result = await callDirect(handler, {
+    method: 'POST', url: '/api/ccc/v1/profiles', body: '{',
+  });
+  assert.equal(result.status, 401);
+});
+
+test('OpenAPI distingue les routes publiques et décrit le tenant et les identifiants', async () => {
+  const contract = await (await fetch(`${base}/api/ccc/v1/openapi.json`)).json();
+  for (const [path, item] of Object.entries(contract.paths)) {
+    if (path === '/capabilities' || path === '/openapi.json') {
+      assert.deepEqual(item.get.security, []);
+      continue;
+    }
+    const parameters = item.parameters.map(param =>
+      contract.components.parameters[param.$ref.split('/').pop()]);
+    assert.ok(parameters.some(p => p.in === 'header' && p.name === 'X-CCC-Tenant' && p.required));
+    if (path.includes('{id}')) {
+      assert.ok(parameters.some(p => p.in === 'path' && p.name === 'id' && p.required));
+    }
+  }
 });

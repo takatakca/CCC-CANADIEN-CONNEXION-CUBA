@@ -19,7 +19,7 @@ voir `docs/CCC_DECISION_A_20261209.md` et `docs/CCC_DECISION_20261209.md`.
 - Authentification : jeton **TAK Auth** (`Authorization: Bearer …`).
 - En-tête obligatoire : `X-CCC-Tenant: ccc` (appliqué par le proxy ; toute
   autre valeur est rejetée).
-- Accès anonyme refusé : `401 unauthorized`.
+- Le vérificateur TAK Auth fournit un identifiant utilisateur non vide et le tenant issu de l’identité vérifiée. Une identité absente ou sans identifiant reçoit `401 unauthorized`. L’identité et l’en-tête doivent tous deux indiquer `ccc`. Sinon, le service répond `403 tenant_rejected` avant de lire le corps.
 - Chaque requête est filtrée par `tenant_id = 'ccc'` côté service ET
   verrouillée par contrainte `CHECK` en base (isolation tenant).
 - Aucun identifiant, aucun secret n'est commité : `CCC_SHA` et

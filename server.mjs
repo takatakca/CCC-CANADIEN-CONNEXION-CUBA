@@ -29,47 +29,58 @@ const OPENAPI = {
     '/capabilities': {
       get: {
         summary: 'Capacités du service',
+        security: [],
         responses: { 200: { description: 'Capacités, sans authentification' } },
       },
     },
     '/openapi.json': {
       get: {
         summary: 'Contrat OpenAPI',
+        security: [],
         responses: { 200: { description: 'Contrat JSON' } },
       },
     },
     '/profiles': {
+      parameters: [{ $ref: '#/components/parameters/tenantHeader' }],
       get: { summary: 'Lister mes profils (authentifié, tenant CCC)', responses: { 200: { description: 'Profils' }, 401: { description: 'Non authentifié' }, 503: { description: 'Service non configuré' } } },
       post: { summary: 'Créer un profil adulte (18+, consentement versionné)', responses: { 201: { description: 'Profil créé' }, 400: { description: 'Champs invalides' }, 401: { description: 'Non authentifié' }, 503: { description: 'Service non configuré' } } },
     },
     '/profiles/{id}': {
+      parameters: [{ $ref: '#/components/parameters/tenantHeader' }, { $ref: '#/components/parameters/resourceId' }],
       get: { summary: 'Lire un profil (contrôle serveur, blocage respecté)', responses: { 200: { description: 'Profil' }, 404: { description: 'Introuvable ou bloqué' } } },
       patch: { summary: 'Modifier mon profil', responses: { 200: { description: 'Profil mis à jour' } } },
       delete: { summary: 'Supprimer mon profil (droit à la suppression)', responses: { 204: { description: 'Supprimé' } } },
     },
     '/consents': {
+      parameters: [{ $ref: '#/components/parameters/tenantHeader' }],
       get: { summary: 'Lister mes consentements versionnés', responses: { 200: { description: 'Consentements' } } },
       post: { summary: 'Accorder ou révoquer un consentement', responses: { 201: { description: 'Consentement enregistré' } } },
     },
     '/blocks': {
+      parameters: [{ $ref: '#/components/parameters/tenantHeader' }],
       get: { summary: 'Lister mes blocages', responses: { 200: { description: 'Blocages' } } },
       post: { summary: 'Bloquer un profil (bidirectionnel)', responses: { 201: { description: 'Blocage enregistré' } } },
       delete: { summary: 'Débloquer un profil', responses: { 204: { description: 'Débloqué' } } },
     },
     '/reports': {
+      parameters: [{ $ref: '#/components/parameters/tenantHeader' }],
       post: { summary: 'Signaler un profil ou un message (modération)', responses: { 201: { description: 'Signalement enregistré' } } },
     },
     '/matches': {
+      parameters: [{ $ref: '#/components/parameters/tenantHeader' }],
       get: { summary: 'Lister mes matchs mutuels', responses: { 200: { description: 'Matchs' } } },
     },
     '/conversations': {
+      parameters: [{ $ref: '#/components/parameters/tenantHeader' }],
       get: { summary: 'Lister mes conversations (match mutuel requis)', responses: { 200: { description: 'Conversations' } } },
     },
     '/conversations/{id}/messages': {
+      parameters: [{ $ref: '#/components/parameters/tenantHeader' }, { $ref: '#/components/parameters/resourceId' }],
       get: { summary: 'Lire les messages d’une conversation', responses: { 200: { description: 'Messages' } } },
       post: { summary: 'Envoyer un message (match mutuel, non bloqué)', responses: { 201: { description: 'Message envoyé' } } },
     },
     '/entitlements': {
+      parameters: [{ $ref: '#/components/parameters/tenantHeader' }],
       get: { summary: 'Lire mes droits (Basic / VIP / Ultra — matrice serveur, aucun tarif activé)', responses: { 200: { description: 'Droits' } } },
     },
   },
@@ -83,6 +94,12 @@ const OPENAPI = {
       },
     },
     parameters: {
+      resourceId: {
+        name: 'id',
+        in: 'path',
+        required: true,
+        schema: { type: 'string', format: 'uuid' },
+      },
       tenantHeader: {
         name: 'X-CCC-Tenant',
         in: 'header',
@@ -137,6 +154,14 @@ export function createCccApiHandler({ authenticate, service } = {}) {
       // Surface protégée : aucun service configuré dans ce squelette.
       if (!service || !authenticate) return send(503, { error: 'integration_unconfigured' });
 
+      const actor = await authenticate(req);
+      if (!actor || typeof actor.id !== 'string' || !actor.id.trim()) {
+        return send(401, { error: 'unauthorized' });
+      }
+      if (actor.tenant !== 'ccc' || req.headers['x-ccc-tenant'] !== 'ccc') {
+        return send(403, { error: 'tenant_rejected' });
+      }
+
       // Corps JSON seulement, limite 16 Ko (patron CUBARESORT).
       let body = {};
       if (req.method !== 'GET') {
@@ -159,9 +184,6 @@ export function createCccApiHandler({ authenticate, service } = {}) {
         }
       }
       void body;
-
-      const actor = await authenticate(req);
-      if (!actor) return send(401, { error: 'unauthorized' });
 
       // Aucune route ressource implémentée dans ce squelette.
       return send(404, { error: 'not_found' });
