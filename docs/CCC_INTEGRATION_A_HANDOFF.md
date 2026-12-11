@@ -1,5 +1,31 @@
 # CCC — Intégration voie A : handoff
 
+## 2026-12-11 — Fresh continuation audit (read-only)
+
+### Verified GitHub state
+
+- Existing branch: `feat/ccc-api-v1-a`; existing PR [#1](https://github.com/takatakca/CCC-CANADIEN-CONNEXION-CUBA/pull/1), head `91cf18def442c3aca6bdf0617ee6228d07d08ccb`, remains open and unmerged.
+- GitHub Actions run [48662761041](https://github.com/takatakca/CCC-CANADIEN-CONNEXION-CUBA/actions/runs/48662761041) is completed successfully: both `validate` and `migration` checks succeeded. The migration job exercised PostgreSQL 16 in CI, applied the migration twice, restored to a second CI database, and verified nine tables with zero profiles.
+- No approved review is recorded. The two Claude review attempts are `COMMENTED`, explicitly skipped because the organization had no extra usage available; they are not approvals.
+- Re-read `server.mjs`, `tests/api.test.mjs`, `CCC_API_V1_CONTRACT.md`, `CCC_DB_SCHEMA.md`, the migration, Dockerfile and workflow. This remains a deliberately unactivated skeleton: public health/version/capabilities/OpenAPI only; protected resources return 503 while service/auth are absent; resource handlers and production adapters are not implemented. No profile or message is served.
+
+### CUBARESORT dependency
+
+- Portal repository: [takatakca/CUBARESORT.CA](https://github.com/takatakca/CUBARESORT.CA), current `main` remains `4e55e5b783846add0e85e389787d6c9e799576da`.
+- Existing documentation PR [#21](https://github.com/takatakca/CUBARESORT.CA/pull/21) remains a draft on branch `docs/rotation-live-audit-2026-12-10`; its PR validation run `48666456939` succeeded. No merge was made.
+- CUBARESORT issue [#19](https://github.com/takatakca/CUBARESORT.CA/issues/19) remains open. The latest owner-recorded public audit (2026-12-09 09:39 EST) reports exact main SHA on apex/www/Pages, 34/34 manifest entries, 5/5 sampled file digests and `/healthz` HTTP 200. The native VPS2 Coolify deployment receipt and routine GitHub App webhook-delivery proof are still absent.
+- Fresh public release/health/connexion probes were inaccessible through the web retrieval tool in this session; that is a tool limitation, not evidence of outage. The connected Browser tool also reported that the originating browser context is required. No authorized Coolify session was available, so no operational inspection or deployment was attempted.
+- The `/connexion/` portal page is still not built. The prior owner gate requires explicit authorization to execute its implementation in the CUBARESORT repository; this session did not treat the general continuation request as a substitute for that specific approval.
+
+### Remaining blockers and safe next steps
+
+1. Obtain an approved human review of PR #1; do not merge it on CI success alone.
+2. Obtain explicit owner authorization for the `/connexion/` implementation in CUBARESORT.
+3. Provision and configure the dedicated PostgreSQL service, SMTP-only mail, TAK Auth tenant CCC and isolated proxy through authorized operator access.
+4. Implement resource handlers only after the service/auth adapters and privacy, age, consent, moderation and legal/provider requirements are approved; then run authenticated end-to-end tests and capture native deployment plus full LIVE receipts.
+
+No code, production configuration, secrets, DNS/MX, Coolify resources, accounts, payments, bookings or user data were changed. No merge, deployment, activation or email was performed. CCC remains **NOT FINALIZED / NOT CERTIFIED LIVE**.
+
 Statut : **contrat et squelette construits en branche PR, sans activation**.
 Projet NON FINALISÉ, non certifié LIVE. Décision de Matt (2026-12-09 09:37 EST) :
 **(A) Intégration** — voir `docs/CCC_DECISION_A_20261209.md`.
