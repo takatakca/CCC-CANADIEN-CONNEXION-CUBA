@@ -1,5 +1,29 @@
 # CCC — Intégration voie A : handoff
 
+## 2026-12-11 09:18 EST — follow-up continuation audit
+
+### Current GitHub state
+
+- CCC PR [#1](https://github.com/takatakca/CCC-CANADIEN-CONNEXION-CUBA/pull/1) remains **open, unmerged and awaiting an approved review**. Current head: `51262029252328216e9a6d46741e216542ca3857` (12 commits; base `main` `43e3f5de30dcd9361e8ba4d0cf60f651f0b65650`). The latest `validate` and `migration` jobs succeeded in Actions runs [48733155969](https://github.com/takatakca/CCC-CANADIEN-CONNEXION-CUBA/actions/runs/48733155969) and [48733151381](https://github.com/takatakca/CCC-CANADIEN-CONNEXION-CUBA/actions/runs/48733151381); the Cursor approval-agent check is neutral, not an approval.
+- The API remains an intentionally unactivated skeleton. `server.mjs` exposes health/version/capabilities/OpenAPI; no profile, consent, block, report, match, conversation, message or entitlement handlers are implemented. Protected resource routes return `503 integration_unconfigured` until a real service and authentication adapter exist. No merge or production action is justified by CI success alone.
+- CUBARESORT `main` remains `4e55e5b783846add0e85e389787d6c9e799576da`. Its only open documentation PR relevant to the latest LIVE audit is [#21](https://github.com/takatakca/CUBARESORT.CA/pull/21), still draft. [Issue #19](https://github.com/takatakca/CUBARESORT.CA/issues/19) remains open; the native VPS2 Coolify receipt and proof of normal GitHub App main-push webhook delivery are still required. The current branch listing contains no `feat/ccc-connexion-a` branch.
+- Do not treat the direct `/connexion/` URL as a confirmed 404: the web retrieval path could not retrieve that route. The public homepage snapshot retrieved 2026-12-11 (search index marks its crawl as six days old) shows no `/connexion/` navigation entry and states that the site is editorial, has no real-time availability, and performs no online reservations or transactions. Its planning interaction is a local draft; internal orders, dispatch and payments are not active. Re-probe using an authorized browser/operator path before claiming current route HTTP status.
+- The same public homepage snapshot displays Canada's “avoid non-essential travel” advisory. The current Government of Canada Cuba page continues to show that risk level, citing shortages of fuel, electricity and basic necessities; its indexed detailed page lists a last update of 2026-09-09. Keep the official link visible and revalidate it before future publication: https://travel.gc.ca/destinations/cuba.
+- Competitor benchmark refreshed against JALF's public pages: detailed search, Clic-Match, same-day availability, events, assistant, private messaging, webcams, feed, forums, photo galleries and stories; public membership page lists Free, VIP and VIP GOLD tiers. Do not claim feature parity for CCC; no exact competitor price comparison was verified in this pass. Sources: https://jalf.com/fr/fonctionnalites and https://m.jalf.com/fr/abonnements.
+- Google Drive was checked through plugin discovery: Google Drive is `DISABLED_BY_ADMIN` with installation unavailable. No connected Drive write action is exposed, so no Drive document could be updated in this session. This is an administrative availability blocker, not a missing Drive file. No email was sent or drafted.
+
+### Remaining blockers — unchanged
+
+1. Approved human review of CCC PR #1.
+2. Explicit owner authorization for the `/connexion/` implementation in CUBARESORT; this continuation did not override the earlier execution gate.
+3. Authorized operator provisioning/configuration of dedicated PostgreSQL, SMTP-only delivery, TAK Auth tenant CCC and isolated proxy.
+4. Resource handlers and their security controls, following privacy, age, consent, moderation and legal/provider approval.
+5. CUBARESORT VPS2 native deployment receipt and routine webhook-delivery proof; authenticated end-to-end tests, final SHA checks and LIVE certification.
+6. Google Drive integration must be enabled by the workspace administrator before the seven CCC source notes or the project handoff can be updated in Drive.
+
+No code, secrets, data, DNS/MX, Coolify resources, accounts, purchases, bookings, payments, merge, deployment or activation were changed. CCC remains **NOT FINALIZED / NOT CERTIFIED LIVE**.
+
+
 ## 2026-12-11 — Fresh continuation audit (read-only)
 
 ### Verified GitHub state
