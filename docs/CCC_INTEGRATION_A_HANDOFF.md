@@ -4,7 +4,7 @@
 
 ### Verified GitHub state
 
-- Existing branch: `feat/ccc-api-v1-a`; existing PR [#1](https://github.com/takatakca/CCC-CANADIEN-CONNEXION-CUBA/pull/1), head `91cf18def442c3aca6bdf0617ee6228d07d08ccb`, remains open and unmerged.
+- Existing branch: `feat/ccc-api-v1-a`; existing PR [#1](https://github.com/takatakca/CCC-CANADIEN-CONNEXION-CUBA/pull/1) remains open and unmerged. API code commit `91cf18def442c3aca6bdf0617ee6228d07d08ccb` is unchanged; this session added documentation-only audit updates to the same branch. Consult the live PR metadata for the current branch head.
 - GitHub Actions run [48662761041](https://github.com/takatakca/CCC-CANADIEN-CONNEXION-CUBA/actions/runs/48662761041) is completed successfully: both `validate` and `migration` checks succeeded. The migration job exercised PostgreSQL 16 in CI, applied the migration twice, restored to a second CI database, and verified nine tables with zero profiles.
 - No approved review is recorded. The two Claude review attempts are `COMMENTED`, explicitly skipped because the organization had no extra usage available; they are not approvals.
 - Re-read `server.mjs`, `tests/api.test.mjs`, `CCC_API_V1_CONTRACT.md`, `CCC_DB_SCHEMA.md`, the migration, Dockerfile and workflow. This remains a deliberately unactivated skeleton: public health/version/capabilities/OpenAPI only; protected resources return 503 while service/auth are absent; resource handlers and production adapters are not implemented. No profile or message is served.
