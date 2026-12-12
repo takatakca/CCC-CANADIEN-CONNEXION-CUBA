@@ -10,6 +10,8 @@ import { fileURLToPath } from 'node:url';
 
 export const CCC_API_VERSION = 1;
 export const MAX_BODY_BYTES = 16384;
+const API_PREFIX = '/api/ccc/v1';
+const PORTAL_ORIGINS = new Set(['https://cubaresort.ca', 'https://www.cubaresort.ca']);
 
 const OPENAPI = {
   openapi: '3.0.3',
@@ -118,30 +120,61 @@ const OPENAPI = {
   security: [{ takAuth: [] }],
 };
 
+// Les identifiants de ressource ne changent pas les méthodes du contrat.
+function apiMethods(path) {
+  const template = path.slice(API_PREFIX.length)
+    .replace(/^\/profiles\/[^/]+$/, '/profiles/{id}')
+    .replace(/^\/conversations\/[^/]+\/messages$/, '/conversations/{id}/messages');
+  const item = OPENAPI.paths[template];
+  if (!item) return [];
+  return Object.keys(item).filter(key => key !== 'parameters').map(key => key.toUpperCase());
+}
+
+for (const item of Object.values(OPENAPI.paths)) {
+  if (!item.parameters) continue;
+  for (const [method, operation] of Object.entries(item)) {
+    if (method === 'parameters') continue;
+    Object.assign(operation.responses, {
+      401: { description: 'Identité absente ou invalide' },
+      403: { description: 'Origine ou tenant refusé' },
+      503: { description: 'Intégration non configurée' },
+    });
+  }
+  if (item.post) {
+    item.post.parameters = [{ $ref: '#/components/parameters/idempotencyKey' }];
+  }
+}
+
 export function createCccApiHandler({ authenticate, service } = {}) {
   return async (req, res) => {
-    const send = (status, data) => {
+    const send = (status, data, headers = {}) => {
       res.writeHead(status, {
         'Content-Type': 'application/json',
         'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff',
+        ...headers,
       });
       res.end(JSON.stringify(data));
     };
     try {
-      const url = new URL(req.url, 'https://cubaresort.ca');
-      const path = url.pathname;
+      const path = req.url.split('?', 1)[0];
+      const publicPath = path === '/healthz' || path === '/version'
+        || path === '/api/ccc/v1/openapi.json' || path === '/api/ccc/v1/capabilities';
+      if (publicPath && req.method !== 'GET') {
+        return send(405, { error: 'method_not_allowed' }, { Allow: 'GET' });
+      }
 
-      if (req.method === 'GET' && path === '/healthz') return send(200, { status: 'ok' });
-      if (req.method === 'GET' && path === '/version') {
+      if (path === '/healthz') return send(200, { status: 'ok' });
+      if (path === '/version') {
+        const sha = process.env.CCC_SHA || '';
         return send(200, {
           app: 'ccc-connexion',
           version: '1.0.0',
-          sha: process.env.CCC_SHA || 'dev',
+          sha: /^(?:[a-f0-9]{7,40}|[a-f0-9]{64})$/i.test(sha) ? sha : 'dev',
         });
       }
-      if (req.method === 'GET' && path === '/api/ccc/v1/openapi.json') return send(200, OPENAPI);
-      if (req.method === 'GET' && path === '/api/ccc/v1/capabilities') {
+      if (path === '/api/ccc/v1/openapi.json') return send(200, OPENAPI);
+      if (path === '/api/ccc/v1/capabilities') {
         return send(200, {
           version: CCC_API_VERSION,
           profiles: 'requires_server_configuration',
@@ -149,10 +182,16 @@ export function createCccApiHandler({ authenticate, service } = {}) {
           payments: false,
         });
       }
-      if (!path.startsWith('/api/ccc/v1/')) return send(404, { error: 'not_found' });
+      if (!path.startsWith(API_PREFIX + '/')) return send(404, { error: 'not_found' });
 
       // Surface protégée : aucun service configuré dans ce squelette.
-      if (!service || !authenticate) return send(503, { error: 'integration_unconfigured' });
+      if (!service || typeof authenticate !== 'function') {
+        return send(503, { error: 'integration_unconfigured' });
+      }
+      const origin = req.headers.origin;
+      if (origin !== undefined && !PORTAL_ORIGINS.has(origin)) {
+        return send(403, { error: 'origin_rejected' });
+      }
 
       const actor = await authenticate(req);
       if (!actor || typeof actor.id !== 'string' || !actor.id.trim()) {
@@ -162,10 +201,16 @@ export function createCccApiHandler({ authenticate, service } = {}) {
         return send(403, { error: 'tenant_rejected' });
       }
 
-      // Corps JSON seulement, limite 16 Ko (patron CUBARESORT).
-      let body = {};
-      if (req.method !== 'GET') {
-        if (req.headers['content-type']?.split(';')[0] !== 'application/json') {
+      const methods = apiMethods(path);
+      if (!methods.length) return send(404, { error: 'not_found' });
+      if (!methods.includes(req.method)) {
+        return send(405, { error: 'method_not_allowed' }, { Allow: methods.join(', ') });
+      }
+
+      const hasBody = req.headers['transfer-encoding'] || Number(req.headers['content-length']) > 0;
+      if (req.method === 'POST' || req.method === 'PATCH' || hasBody) {
+        const type = req.headers['content-type']?.split(';')[0].trim().toLowerCase();
+        if (type !== 'application/json') {
           return send(415, { error: 'json_required' });
         }
         let size = 0;
@@ -175,18 +220,20 @@ export function createCccApiHandler({ authenticate, service } = {}) {
           if (size > MAX_BODY_BYTES) return send(413, { error: 'too_large' });
           chunks.push(chunk);
         }
-        if (size > 0) {
-          try {
-            body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-          } catch {
-            return send(400, { error: 'invalid_json' });
-          }
+        let body;
+        try {
+          const decoder = new TextDecoder('utf-8', { fatal: true });
+          body = JSON.parse(decoder.decode(Buffer.concat(chunks)));
+        } catch {
+          return send(400, { error: 'invalid_json' });
+        }
+        if (!body || typeof body !== 'object' || Array.isArray(body)) {
+          return send(400, { error: 'invalid_fields' });
         }
       }
-      void body;
 
-      // Aucune route ressource implémentée dans ce squelette.
-      return send(404, { error: 'not_found' });
+      // Le contrat est connu, mais les traitements attendent la validation de la voie A.
+      return send(503, { error: 'integration_unconfigured' });
     } catch {
       return send(500, { error: 'internal_error' });
     }
@@ -199,4 +246,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   server.listen(port, () => {
     console.log(`ccc-connexion listening on port ${port}`);
   });
+  process.once('SIGTERM', () => server.close());
 }

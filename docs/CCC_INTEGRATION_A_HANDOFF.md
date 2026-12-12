@@ -1,5 +1,33 @@
 # CCC — Intégration voie A : handoff
 
+## 11 décembre 2026 au soir — vérifications indépendantes
+
+La PR nº 1 est ouverte. Les connecteurs GitHub et Drive ont permis de reprendre le suivi.
+Le dernier résultat de CI par révision est consigné dans la PR.
+
+**Exposition publique.** Le 11 décembre à 23 h 47 HE, les deux hôtes du portail ont répondu
+200 sur `/healthz` et `/release.json`, avec la même révision `4e55e5b783846add0e85e389787d6c9e799576da`.
+Sur chaque hôte, `/connexion/`, `/api/ccc/v1/capabilities` et `/api/ccc/v1/openapi.json`
+ont répondu 404 en HTML. Le manifeste omet `connexion/index.html`.
+La commande `npm run verify:live` permet de reproduire ce contrôle public.
+
+**Vérifications isolées.** Les 25 tests Node passent sous 22 et 24. Le proxy de référence
+a été vérifié localement avec nginx 1.26.3 et Node 22, y compris après redémarrage.
+La seconde migration a été rejouée sur PostgreSQL 16.16. Un essai concurrent avec trois
+connexions a confirmé le refus d’un envoi après blocage sous READ COMMITTED et une erreur
+de sérialisation sous REPEATABLE READ et SERIALIZABLE. Cet essai concurrent est distinct
+de la suite SQL transactionnelle intégrée à la CI.
+
+**Approbations et dépendances.** La note Drive nº 9 réserve à Matt la revue humaine,
+le feu vert de la page du portail, la fusion et le déploiement. L’opérateur doit confirmer
+PostgreSQL Coolify, SMTP, le tenant TAK Auth CCC, le proxy privé et le reçu VPS2.
+Le [projet de politique FR/EN/ES](CCC_PRIVACY_DRAFT.md) reste à valider avec les
+coordonnées du responsable, les durées, les procédures et les prestataires.
+L’âge, les consentements, la modération et les conditions juridiques restent à approuver.
+Les traitements des ressources privées, le rejeu des requêtes, les quotas, le webhook et la
+recette de bout en bout suivront ces validations. L’API déployable conserve le refus 503.
+La production CCC reste à certifier.
+
 ## 2026-12-11 09:18 EST — follow-up continuation audit
 
 ### Current GitHub state

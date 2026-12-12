@@ -20,6 +20,10 @@ voir `docs/CCC_DECISION_A_20261209.md` et `docs/CCC_DECISION_20261209.md`.
 - En-tête obligatoire : `X-CCC-Tenant: ccc` (appliqué par le proxy ; toute
   autre valeur est rejetée).
 - Le vérificateur TAK Auth fournit un identifiant utilisateur non vide et le tenant issu de l’identité vérifiée. Une identité absente ou sans identifiant reçoit `401 unauthorized`. L’identité et l’en-tête doivent tous deux indiquer `ccc`. Sinon, le service répond `403 tenant_rejected` avant de lire le corps.
+- Si le navigateur transmet `Origin` sur une route protégée configurée, les deux origines
+  admises sont `https://cubaresort.ca` et `https://www.cubaresort.ca`. Une requête
+  sans cet en-tête reste soumise à l’identité et au tenant. Le service livré
+  garde les routes privées fermées avec `503 integration_unconfigured`.
 - Chaque requête est filtrée par `tenant_id = 'ccc'` côté service ET
   verrouillée par contrainte `CHECK` en base (isolation tenant).
 - Aucun identifiant, aucun secret n'est commité : `CCC_SHA` et
@@ -61,8 +65,28 @@ Base : `/api/ccc/v1`. Santé et version (publiques) : `GET /healthz` (200 `ok`),
 
 Réponses : JSON seulement, `Cache-Control: no-store`,
 `X-Content-Type-Options: nosniff`. Corps limité à **16 Ko**.
+Les requêtes POST et PATCH attendent un objet JSON en UTF-8. La suppression
+du profil peut se faire sans corps. Une méthode refusée renvoie l’en-tête `Allow`.
 
-## Idempotence
+## Proxy de référence et contrôle public
+
+Le fragment nginx [ccc-proxy.conf](../deploy/ccc-proxy.conf) s’insère dans un bloc
+`server` avec un groupe amont privé `ccc_api` défini par l’opérateur.
+La CI utilise [un serveur isolé](../tests/proxy.conf). Le fragment limite le routage à
+`/api/ccc/v1/`, fixe le tenant et rejette toute autre valeur explicite. Le jeton,
+l’origine, le type de contenu et la clé d’idempotence sont transmis. Les témoins
+du portail et les identifiants supplémentaires fournis par le client sont écartés.
+Le raccordement au portail attend l’autorisation de Matt.
+
+`npm run verify:live` effectue cinq GET anonymes par hôte. Il compare la santé
+du portail, sa révision, les empreintes de la page `/connexion/` et le contrat public
+de l’API dans son état désactivé. Un écart produit le code de sortie 1.
+La recette authentifiée et le reçu de livraison restent nécessaires.
+
+## Idempotence prévue avant activation
+
+OpenAPI déclare la clé des POST et le proxy la transmet. La persistance et le
+rejeu des réponses restent à réaliser avec les traitements autorisés.
 
 - Les `POST` acceptent l'en-tête `Idempotency-Key`. Rejouer la même clé
   avec le même corps ne crée pas de double effet ; la réponse d'origine
