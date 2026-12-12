@@ -3,7 +3,7 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
-- 2026-12-12 | Codex 14 h 29 HE | feat/ccc-api-v1-a → PR #1 | active | Passage superviseur et vérification du déploiement CCC autorisés | contrôler CI et cible Coolify, fusionner la PR et consigner la preuve LIVE
+- 2026-12-12 | Codex 14 h 29 HE | feat/ccc-api-v1-a → PR #1 | PR #1, déploiement bloqué | passage superviseur, fusion autorisée et CI à vérifier sur la tête finale, six routes CCC à 404 avant fusion | cible privée CCC et accès sans secret à établir, preuves finales dans la PR et Drive
 
 - 2026-12-12 | Codex | feat/ccc-api-v1-a → PR #1 | blocked: autorisations Matt et raccordement opérateur | Tête applicative 9a7e103b ouverte sans conflit, 4 jobs réussis, 25/25 tests, six 404 CCC confirmés, portail sain à 4e55e5b7 | recette LIVE et preuves dans la PR et la note Drive nº 9
 
