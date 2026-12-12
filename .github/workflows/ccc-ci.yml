@@ -1,0 +1,80 @@
+name: CCC API
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run validate
+      - name: Build the Coolify image and check the release after restart
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker build -f Dockerfile.coolify -t ccc-ci .
+          docker run -d --name ccc-ci --env CCC_SHA="$GITHUB_SHA" -p 127.0.0.1::8080 ccc-ci
+          for pass in 1 2; do
+            if [[ "$pass" == 2 ]]; then docker restart ccc-ci; fi
+            port=$(docker port ccc-ci 8080/tcp | cut -d: -f2)
+            curl -fsS --retry 15 --retry-all-errors --retry-delay 1 "http://127.0.0.1:$port/healthz" | jq -e '.status == "ok"'
+            curl -fsS "http://127.0.0.1:$port/version" | jq -e --arg sha "$GITHUB_SHA" '.sha == $sha'
+            curl -fsS "http://127.0.0.1:$port/api/ccc/v1/capabilities" |
+              jq -e '.payments == false and .profiles == "requires_server_configuration" and .messaging == "requires_server_configuration"'
+            test "$(curl -sS -o response.json -w '%{http_code}' "http://127.0.0.1:$port/api/ccc/v1/profiles")" = 503
+            jq -e '. == {"error":"integration_unconfigured"}' response.json
+          done
+      - name: Verify isolated proxy against the running image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker network create ccc-private
+          docker network connect ccc-private ccc-ci
+          docker run -d --name ccc-proxy --network ccc-private -p 127.0.0.1::8080 \
+            -v "$PWD/tests/proxy.conf:/etc/nginx/conf.d/default.conf:ro" \
+            -v "$PWD/deploy/ccc-proxy.conf:/etc/nginx/ccc-proxy.conf:ro" nginx:stable-alpine
+          port=$(docker port ccc-proxy 8080/tcp | cut -d: -f2)
+          origin="http://127.0.0.1:$port"
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 "$origin/api/ccc/v1/capabilities" |
+            jq -e '.version == 1 and .payments == false'
+          test "$(curl -sS -o response.json -w '%{http_code}' "$origin/api/ccc/v1/profiles")" = 503
+          jq -e '.error == "integration_unconfigured"' response.json
+          test "$(curl -sS -o response.json -w '%{http_code}' -H 'X-CCC-Tenant: other' "$origin/api/ccc/v1/profiles")" = 403
+          jq -e '.error == "tenant_rejected"' response.json
+          test "$(curl -sS -o /dev/null -w '%{http_code}' "$origin/version")" = 404
+  migration:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply twice and restore in an isolated database
+        shell: bash
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          pg() { docker exec -i -u postgres "$PG_CONTAINER" "$@"; }
+          pg createdb ccc_ci
+          pg createdb ccc_restore
+          for pass in 1 2; do
+            for migration in db/migrations/*.sql; do
+              pg psql -X -v ON_ERROR_STOP=1 ccc_ci < "$migration"
+            done
+          done
+          pg pg_dump -Fc ccc_ci | pg pg_restore --exit-on-error -d ccc_restore
+          for db in ccc_ci ccc_restore; do
+            pg psql -X -v ON_ERROR_STOP=1 "$db" < tests/postgres.sql
+            test "$(pg psql -XAt "$db" -c "SELECT count(*) FROM pg_tables WHERE schemaname='public'")" = 9
+            test "$(pg psql -XAt "$db" -c 'SELECT count(*) FROM profiles')" = 0
+          done
+          diff <(pg pg_dump --schema-only ccc_ci | sed '/^\\restrict /d; /^\\unrestrict /d') \
+               <(pg pg_dump --schema-only ccc_restore | sed '/^\\restrict /d; /^\\unrestrict /d')
