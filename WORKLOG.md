@@ -3,7 +3,7 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
-- 2026-12-12 | Codex | feat/ccc-api-v1-a → PR #1 | active | Revérification des contrôles CI, des conflits et des six routes publiques | consigner la recette LIVE et les preuves dans GitHub et Drive
+- 2026-12-12 | Codex | feat/ccc-api-v1-a → PR #1 | blocked: autorisations Matt et raccordement opérateur | Tête applicative 9a7e103b ouverte sans conflit, 4 jobs réussis, 25/25 tests, six 404 CCC confirmés, portail sain à 4e55e5b7 | recette LIVE et preuves dans la PR et la note Drive nº 9
 
 - 2026-12-11 | Codex 23 h 43 HE | feat/ccc-api-v1-a → PR #1 | blocked: revue humaine et autorisations de Matt | 25 tests Node 22/24, proxy nginx isolé, migration 0002 rejouée sous PostgreSQL 16.16 et concurrence testée, projet de confidentialité FR/EN/ES, six 404 CCC | voir la PR pour la CI, confirmer les validations et les raccordements avant les traitements privés et la recette LIVE
 
