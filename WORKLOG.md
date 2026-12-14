@@ -3,6 +3,8 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
+- 2026-12-13 | ChatGPT 21 h 35 HNE | fix/ccc-disabled-live-proof-20261213 → PR à vérifier | active, recette hors production | Renforcement du vérificateur public : SHA main CUBARESORT attendu indépendamment, six GET anonymes par hôte incluant refus protégé 503 JSON, tests de non-régression. Aucun changement de runtime, collecte ou paiement | vérifier CI de la branche et conserver les portes opérateur de #19, aucun merge/déploiement
+
 - 2026-12-12 | Codex 14 h 29 HE | feat/ccc-api-v1-a → PR #1 | PR #1, déploiement bloqué | passage superviseur, fusion autorisée et CI à vérifier sur la tête finale, six routes CCC à 404 avant fusion | cible privée CCC et accès sans secret à établir, preuves finales dans la PR et Drive
 
 - 2026-12-12 | Codex | feat/ccc-api-v1-a → PR #1 | blocked: autorisations Matt et raccordement opérateur | Tête applicative 9a7e103b ouverte sans conflit, 4 jobs réussis, 25/25 tests, six 404 CCC confirmés, portail sain à 4e55e5b7 | recette LIVE et preuves dans la PR et la note Drive nº 9

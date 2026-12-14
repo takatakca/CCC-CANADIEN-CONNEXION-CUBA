@@ -78,10 +78,16 @@ l’origine, le type de contenu et la clé d’idempotence sont transmis. Les t�
 du portail et les identifiants supplémentaires fournis par le client sont écartés.
 Le raccordement au portail attend l’autorisation de Matt.
 
-`npm run verify:live` effectue cinq GET anonymes par hôte. Il compare la santé
-du portail, sa révision, les empreintes de la page `/connexion/` et le contrat public
-de l’API dans son état désactivé. Un écart produit le code de sortie 1.
-La recette authentifiée et le reçu de livraison restent nécessaires.
+`CCC_EXPECTED_PORTAL_SHA=<SHA complet de main CUBARESORT> npm run verify:live`
+effectue six GET anonymes par hôte. Relever le SHA complet de la ref Git `main`
+CUBARESORT indépendamment du manifeste public avant d'exécuter la commande
+(remplacer le paramètre indicatif par les 40 caractères hexadécimaux).
+La sonde compare la santé du portail, le SHA attendu sur les deux hôtes,
+les empreintes de la page `/connexion/`, les capacités et le contrat public,
+et exige sur `/profiles` un refus 503 JSON `integration_unconfigured` avec
+`no-store` et `nosniff`. Une valeur SHA absente/invalide ou un écart produit
+le code de sortie 1. Cette recette vise exclusivement l’état désactivé :
+la recette authentifiée, le SHA privé CCC et le reçu de livraison restent nécessaires.
 
 ## Idempotence prévue avant activation
 
