@@ -3,6 +3,10 @@
 Newest first, one line per piece of work. Rule: `AGENTS.md` › Work log rule.
 Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
+- 2026-12-13 | ChatGPT 22 h 42 HNE | fix/ccc-disabled-live-proof-20261213 → PR #3 | bloqué: reçu opérateur / LIVE / approbations | Relecture main CCC, PR #2/#3 et CUBARESORT #19; CI #3 49199928456/49199926808 SUCCESS; server.mjs confirmé squelette 503 sans handlers; rapport de concurrence Travelnet/JALF et vérification homepage ajoutés aux notes GitHub/Drive. Aucun runtime/ref main changé | obtenir la cible Coolify CCC distincte et reçus natifs/webhook; réconcilier #2/#3 après revue autorisée; aucune fusion/déploiement avant feu vert et prérequis
+
+- 2026-12-13 | ChatGPT 21 h 35 HNE | fix/ccc-disabled-live-proof-20261213 → PR #3 | PR brouillon, bloqué: reçu opérateur / LIVE | Renforcement du vérificateur public : SHA main CUBARESORT attendu indépendamment, six GET anonymes par hôte incluant refus protégé 503 JSON, tests de non-régression. Aucun changement de runtime, collecte ou paiement | CI exacte et résultats dans PR #3, garder brouillon et portes opérateur de #19, aucun merge/déploiement
+
 - 2026-12-12 | Codex 14 h 29 HE | feat/ccc-api-v1-a → PR #1 | PR #1, déploiement bloqué | passage superviseur, fusion autorisée et CI à vérifier sur la tête finale, six routes CCC à 404 avant fusion | cible privée CCC et accès sans secret à établir, preuves finales dans la PR et Drive
 
 - 2026-12-12 | Codex | feat/ccc-api-v1-a → PR #1 | blocked: autorisations Matt et raccordement opérateur | Tête applicative 9a7e103b ouverte sans conflit, 4 jobs réussis, 25/25 tests, six 404 CCC confirmés, portail sain à 4e55e5b7 | recette LIVE et preuves dans la PR et la note Drive nº 9
@@ -25,4 +29,4 @@ Format: `YYYY-MM-DD | agent | branch → PR | status | what | next step`
 
 - 2026-12-07 | ChatGPT | main | active | Reprise documentaire CCC, inventaire et recherche de cible réelle | confirmer périmètre sans inventer d'application
 
-- 2026-10-08 | claude (owner setup) | default branch | done | Added the work log rule, this log and the stop reminder | every agent follows AGENTS.md › Work log rule
+- 2026-10-08 | claude (owner setup) | default branch | done | Added the work log rule, this log and the stop reminder | every agent follows AGENTS.md › Brand
