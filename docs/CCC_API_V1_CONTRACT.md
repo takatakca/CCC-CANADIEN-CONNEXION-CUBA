@@ -60,6 +60,7 @@ Base : `/api/ccc/v1`. Santé et version (publiques) : `GET /healthz` (200 `ok`),
 | 405 `method_not_allowed` | Méthode non autorisée |
 | 413 `too_large` | Corps > 16 Ko |
 | 415 `json_required` | Corps non JSON |
+| 429 | Quota dépassé (valeurs à fixer en configuration ; prévu, non activé) |
 | 503 `integration_unconfigured` | Service / auth non configuré |
 | 500 `internal_error` | Erreur interne (sans détail divulgué) |
 
