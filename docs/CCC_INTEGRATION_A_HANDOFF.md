@@ -1,5 +1,54 @@
 # CCC — Intégration voie A : handoff
 
+## Relève de production — 12 décembre 2026 à 17 h 35 HE
+
+**CCC fusionné et validé en CI. Production CCC à certifier.** La PR nº 1 est
+fusionnée sur `main` au SHA `6dccf086284dc6eba72e8513ed87d1bf32ce00bc`. Les deux jobs du run
+[49016609285](https://github.com/takatakca/CCC-CANADIEN-CONNEXION-CUBA/actions/runs/49016609285) ont réussi.
+Les journaux confirment 25 tests, le redémarrage de l’image, le proxy isolé
+et la restauration PostgreSQL 16. Les 25 tests ont aussi été rejoués localement.
+
+### Preuves publiques et reçus
+
+| Vérification | Résultat |
+| --- | --- |
+| Portail sur apex, www et GitHub Pages | Même SHA `4e55e5b783846add0e85e389787d6c9e799576da`, identique au `main` CUBARESORT. Les 34 empreintes SHA-256 correspondent sur chacun des trois hôtes. |
+| Santé du portail sur apex et www | `/healthz` et `/release.json` répondent 200. |
+| Exposition CCC sur apex et www | `/connexion/`, `/api/ccc/v1/capabilities` et `/api/ccc/v1/openapi.json` répondent 404 HTML sur chacun des deux hôtes. `connexion/index.html` est absent du manifeste et du `main` CUBARESORT. |
+| Déploiements GitHub pour le dépôt CCC | Liste vide. La CI du dépôt exécute les tests et la construction, sans étape de livraison. |
+| Déploiements GitHub pour le SHA du portail | L’entrée `8328097639` correspond à GitHub Pages. L’entrée `8328096735`, libellée Production, a été créée par Vercel. |
+| Reçus Coolify VPS2 et recette authentifiée | Le [ticket CUBARESORT nº 19](https://github.com/takatakca/CUBARESORT.CA/issues/19) reste ouvert pour le reçu natif et l’événement GitHub App. Aucun reçu authentifié CCC n’a été observé. |
+
+### Chemin de validation restant
+
+1. Identifier dans une session opérateur autorisée une application Coolify
+   **existante** reliée au dépôt CCC et à `main`. Relever son identifiant,
+   l’hôte, le réseau privé et la source. Le service identifié dans le ticket
+   nº 19 est celui du portail CUBARESORT. Tant que la cible CCC n’est pas
+   confirmée et accessible sans saisie de secret, aucune mise en production
+   de CCC n’est possible dans ce périmètre.
+2. Sur la cible CCC autorisée, confirmer `Dockerfile.coolify`, le port
+   interne `8080`, la santé `/healthz` et le SHA exposé par `/version`.
+   Documenter le SHA courant et l’image de repli. Relever le reçu natif
+   avec l’identifiant du déploiement, la cible, le SHA, l’heure et l’état.
+   Pour le portail VPS2, relever en plus l’événement GitHub App main-push
+   ordinaire et le reçu correspondant à la même application.
+3. Après le feu vert par élément pour le portail, publier la page
+   `/connexion/` au manifeste et raccorder le préfixe `/api/ccc/v1/`
+   au service privé. Exécuter `npm run verify:live` et relever un code 0
+   sur la recette publique en état désactivé. Contrôler à nouveau après
+   redémarrage. Le SHA du portail et le SHA du service CCC sont des preuves
+   distinctes.
+4. Confirmer la base PostgreSQL 16 privée et la restauration avant
+   l’application des migrations. SMTP et TAK Auth demeurent réservés au
+   propriétaire. La branche fusionnée garde les traitements privés fermés
+   avec `503 integration_unconfigured`. Les parcours authentifiés et leurs
+   reçus dépendent des traitements activés, du tenant et des validations de
+   confidentialité, d’âge et de prestataire. Les exemples et les seuls
+   contrôles CI ne constituent pas des reçus LIVE.
+
+Cette reprise n’a modifié ni l’application de production ni son routage.
+
 ## 11 décembre 2026 au soir — vérifications indépendantes
 
 La PR nº 1 est ouverte. Les connecteurs GitHub et Drive ont permis de reprendre le suivi.
