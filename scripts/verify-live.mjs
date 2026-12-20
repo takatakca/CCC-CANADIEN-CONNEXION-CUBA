@@ -10,9 +10,10 @@ const routes = [
   ['/connexion/', 'text/html'],
   [api + '/capabilities', 'application/json'],
   [api + '/openapi.json', 'application/json'],
+  [api + '/profiles', 'application/json', 503],
 ];
 
-async function probe(origin, [path, type], request) {
+async function probe(origin, [path, type, expectedStatus = 200], request) {
   const result = { path, status: null, type: null };
   try {
     const response = await request(origin + path, {
@@ -24,8 +25,8 @@ async function probe(origin, [path, type], request) {
     });
     result.status = response.status;
     result.type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() ?? null;
-    if (response.status !== 200 || result.type !== type) {
-      result.error = response.status !== 200 ? 'http_status' : 'content_type';
+    if (response.status !== expectedStatus || result.type !== type) {
+      result.error = response.status !== expectedStatus ? 'http_status' : 'content_type';
       await response.body?.cancel();
       return result;
     }
@@ -62,6 +63,10 @@ async function probe(origin, [path, type], request) {
             data.messaging !== 'requires_server_configuration') {
           result.error = 'capabilities_contract';
         }
+      } else if (path === api + '/profiles') {
+        if (data?.error !== 'integration_unconfigured' || Object.keys(data).length !== 1) {
+          result.error = 'protected_route_contract';
+        }
       } else if (data?.openapi !== '3.0.3' || !Array.isArray(data.servers) ||
                  !data.servers.some(server => server?.url === api) ||
                  !data.paths?.['/capabilities']?.get || !data.paths?.['/profiles']?.get ||
@@ -79,7 +84,11 @@ async function probe(origin, [path, type], request) {
   return result;
 }
 
-export async function verifyPublicRoutes(request = fetch) {
+export async function verifyPublicRoutes(request = fetch, { expectedPortalSha } = {}) {
+  // Le SHA attendu provient de la ref main CUBARESORT relevée indépendamment.
+  // Ne jamais déduire ce SHA du manifeste distant. Une valeur absente ou
+  // invalide laisse les diagnostics visibles, mais interdit un résultat vert.
+  const validExpectedSha = typeof expectedPortalSha === 'string' && /^[a-f0-9]{40}$/.test(expectedPortalSha);
   const hosts = await Promise.all(origins.map(async origin => {
     const checks = await Promise.all(routes.map(route => probe(origin, route, request)));
     const release = checks.find(check => check.path === '/release.json');
@@ -91,12 +100,15 @@ export async function verifyPublicRoutes(request = fetch) {
   }));
   const samePortalRelease = Boolean(hosts[0].portalSha) && hosts[0].portalSha === hosts[1].portalSha;
   const samePage = Boolean(hosts[0].pageDigest) && hosts[0].pageDigest === hosts[1].pageDigest;
-  const publicRoutesOk = samePortalRelease && samePage && hosts.every(host => host.checks.every(check => !check.error));
-  return { checkedAt: new Date().toISOString(), scope: 'public_routes_only', samePortalRelease, samePage, publicRoutesOk, hosts };
+  const expectedPortalRelease = validExpectedSha && hosts.every(host => host.portalSha === expectedPortalSha);
+  const publicRoutesOk = expectedPortalRelease && samePortalRelease && samePage && hosts.every(host => host.checks.every(check => !check.error));
+  return { checkedAt: new Date().toISOString(), scope: 'public_routes_only',
+    expectedPortalSha: validExpectedSha ? expectedPortalSha : null,
+    expectedPortalRelease, samePortalRelease, samePage, publicRoutesOk, hosts };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const report = await verifyPublicRoutes();
+  const report = await verifyPublicRoutes(fetch, { expectedPortalSha: process.env.CCC_EXPECTED_PORTAL_SHA });
   console.log(JSON.stringify(report, null, 2));
   if (!report.publicRoutesOk) process.exitCode = 1;
 }
