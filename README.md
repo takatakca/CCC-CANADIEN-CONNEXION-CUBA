@@ -28,6 +28,8 @@ npm run validate     # syntax check + tests
 npm run verify:live  # read-only public probe of cubaresort.ca; expected to fail until published
 ```
 
+For a dedicated CCC target, set `CCC_SERVICE_ORIGIN` to its canonical HTTPS origin (no trailing slash) and `CCC_EXPECTED_SHA` to the full 40-character lowercase Git SHA independently read from main. Run `npm run verify:service` to check only `/healthz` and `/version`. A match confirms the reported runtime value. Because `CCC_SHA` is configurable, also compare the deployed image receipt to main before certifying a release.
+
 No deployment without the owner's approval. `Dockerfile.coolify` builds the service image; secrets are never committed.
 
 ## Docs
