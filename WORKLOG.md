@@ -1,5 +1,6 @@
 # Work log
 
+- 2026-12-31 | Codex PR0-0254-58ee2ee7 | fix/ccc-runtime-proof-58ee2ee7 | done | #4 vérifier santé et SHA du service CCC dédié | 32 tests réussis, reste la cible dédiée et le reçu image
 - 2026-12-29 | KLEAN (Claude) | claude/ccc-readme-20261229 | PR ouverte, non fusionnée | README FR/EN/ES (audit #5 P0); tests 28/28; aucun code, aucun déploiement | revue de Matt; issue #4 (déployer ou archiver) reste ouverte
 
 - 2026-12-20 | Taktak Codex écran 12 | PR #3 | brouillon | Conflits de documentation résolus avec main 0080f6d2. Validation locale 28/28. | Vérifier la CI et attendre la revue de Matt.
